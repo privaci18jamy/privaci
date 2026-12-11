@@ -59,7 +59,24 @@ input:focus{border-color:var(--rosa);box-shadow:0 0 0 2px #ff4fa322}
 #mapa{width:100%;height:390px;border-radius:11px;overflow:hidden;background:#160e19;z-index:1}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#241627;color:white}
 .leaflet-popup-content{line-height:1.7}
-.pink-marker{width:18px;height:18px;border-radius:50%;background:#ff4fa3;border:3px solid white;box-shadow:0 0 0 5px #ff4fa344,0 2px 10px #0008}
+
+/* FOTO PERSONALIZADA DO MARCADOR */
+.foto-marcador{
+ width:58px;
+ height:58px;
+ border-radius:50%;
+ border:4px solid white;
+ overflow:hidden;
+ background:#ff4fa3;
+ box-shadow:0 0 0 5px #ff4fa355,0 3px 13px #000b;
+}
+.foto-marcador img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+}
+
 .ultima-caixa{background:#160e19;border:1px solid var(--borda);border-radius:11px;padding:15px;margin-bottom:12px}
 .ultima-caixa small{color:var(--muted);font-size:11px}
 .ultima-caixa strong{display:block;font-size:15px;color:var(--rosa);margin-top:8px;line-height:1.5}
@@ -224,6 +241,9 @@ const SUPABASE_URL="https://jcgsyrlnpuovcmbwfxlt.supabase.co";
 const SUPABASE_KEY="sb_publishable_JtDUwr6qwIu-SDpBG9zNog_3JwPqx9H";
 const EMAIL_ADMIN="lucas4430305@gmail.com";
 
+/* FOTO PUBLICADA NO GITHUB PAGES */
+const FOTO_MARCADOR="./marcador.jpg";
+
 const banco=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const login=document.getElementById("login");
@@ -246,22 +266,25 @@ let usuarioAutorizado=false;
 
 function iniciarMapa(){
  if(mapa)return;
-
  mapa=L.map("mapa").setView([-2.53,-44.28],5);
-
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
   attribution:"© OpenStreetMap",
   maxZoom:19
  }).addTo(mapa);
 }
 
-function iconeRosa(){
+function iconeFoto(){
  return L.divIcon({
   className:"",
-  html:'<div class="pink-marker"></div>',
-  iconSize:[28,28],
-  iconAnchor:[14,14],
-  popupAnchor:[0,-14]
+  html:`
+   <div class="foto-marcador">
+    <img src="${FOTO_MARCADOR}" alt="Marcador"
+     onerror="this.style.display='none';this.parentElement.style.background='#ff4fa3';">
+   </div>
+  `,
+  iconSize:[66,66],
+  iconAnchor:[33,33],
+  popupAnchor:[0,-35]
  });
 }
 
@@ -280,16 +303,11 @@ function abrirPainel(){
  login.style.display="none";
  painel.style.display="block";
  botaoSair.classList.remove("escondido");
-
  iniciarMapa();
-
  setTimeout(()=>mapa.invalidateSize(),250);
  carregarLocalizacoes();
-
  if(intervalo)clearInterval(intervalo);
- intervalo=setInterval(()=>{
-  carregarLocalizacoes();
- },10000);
+ intervalo=setInterval(()=>carregarLocalizacoes(),10000);
 }
 
 function abrirLogin(){
@@ -297,7 +315,6 @@ function abrirLogin(){
  login.style.display="block";
  painel.style.display="none";
  botaoSair.classList.add("escondido");
-
  if(intervalo){
   clearInterval(intervalo);
   intervalo=null;
@@ -306,59 +323,46 @@ function abrirLogin(){
 
 async function verificarSessao(){
  mensagemLogin.textContent="Verificando sessão...";
-
  const {data,error}=await banco.auth.getSession();
-
  if(error){
   mensagemLogin.textContent="Erro ao verificar sua sessão.";
   return;
  }
-
  const usuario=data.session?.user;
-
  if(!usuario){
   abrirLogin();
   mensagemLogin.textContent="Acesso restrito ao administrador.";
   return;
  }
-
  if((usuario.email||"").toLowerCase()!==EMAIL_ADMIN.toLowerCase()){
   await banco.auth.signOut();
   abrirLogin();
   mensagemLogin.textContent="Esta conta não está autorizada.";
   return;
  }
-
  abrirPainel();
 }
 
 formLogin.addEventListener("submit",async(event)=>{
  event.preventDefault();
-
  const email=document.getElementById("email").value.trim();
  const senha=document.getElementById("senha").value;
-
  if(!email||!senha){
   mensagemLogin.textContent="Preencha o e-mail e a senha.";
   return;
  }
-
  botaoEntrar.disabled=true;
  botaoEntrar.textContent="ENTRANDO...";
  mensagemLogin.textContent="Verificando acesso...";
-
  try{
   const {data,error}=await banco.auth.signInWithPassword({email,password:senha});
   if(error)throw error;
-
   if((data.user.email||"").toLowerCase()!==EMAIL_ADMIN.toLowerCase()){
    await banco.auth.signOut();
    throw new Error("Esta conta não está autorizada.");
   }
-
   mensagemLogin.textContent="";
   abrirPainel();
-
  }catch(error){
   mensagemLogin.textContent=error.message==="Esta conta não está autorizada."
    ?error.message
@@ -398,92 +402,61 @@ function formatarData(valor){
 function validarPonto(item){
  const latitude=Number(item.latitude);
  const longitude=Number(item.longitude);
-
  return Number.isFinite(latitude)&&Number.isFinite(longitude)&&
   latitude>=-90&&latitude<=90&&longitude>=-180&&longitude<=180;
 }
 
 async function carregarLocalizacoes(){
  if(carregando||!usuarioAutorizado)return;
-
  carregando=true;
  mensagemPainel.textContent="Atualizando informações...";
-
  try{
   const inicio=inicioDoDia();
-
   const [resultado,resultadoHoje]=await Promise.all([
    banco.from("deslocalizador")
     .select("id,latitude,longitude,created_at",{count:"exact"})
     .order("created_at",{ascending:false})
     .limit(500),
-
    banco.from("deslocalizador")
     .select("id",{count:"exact",head:true})
     .gte("created_at",inicio)
   ]);
-
   if(resultado.error)throw resultado.error;
   if(resultadoHoje.error)throw resultadoHoje.error;
-
   registrosAtuais=(resultado.data||[]).filter(validarPonto);
-
-  document.getElementById("total").textContent=
-   resultado.count??registrosAtuais.length;
-
-  document.getElementById("hoje").textContent=
-   resultadoHoje.count??0;
-
-  document.getElementById("quantidadeHistorico").textContent=
-   registrosAtuais.length+" registros carregados";
+  document.getElementById("total").textContent=resultado.count??registrosAtuais.length;
+  document.getElementById("hoje").textContent=resultadoHoje.count??0;
+  document.getElementById("quantidadeHistorico").textContent=registrosAtuais.length+" registros carregados";
 
   if(registrosAtuais.length){
    ultimoPonto=registrosAtuais[0];
-
    const dataUltima=new Date(ultimoPonto.created_at);
-
-   document.getElementById("ultimaHora").textContent=
-    dataUltima.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-
-   document.getElementById("ultimaData").textContent=
-    dataUltima.toLocaleDateString("pt-BR");
-
-   document.getElementById("ultimaResumo").textContent=
-    formatarData(ultimoPonto.created_at);
-
-   document.getElementById("ultimaCoordenada").textContent=
-    "Latitude: "+ultimoPonto.latitude+" | Longitude: "+ultimoPonto.longitude;
-
+   document.getElementById("ultimaHora").textContent=dataUltima.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+   document.getElementById("ultimaData").textContent=dataUltima.toLocaleDateString("pt-BR");
+   document.getElementById("ultimaResumo").textContent=formatarData(ultimoPonto.created_at);
+   document.getElementById("ultimaCoordenada").textContent="Latitude: "+ultimoPonto.latitude+" | Longitude: "+ultimoPonto.longitude;
   }else{
    ultimoPonto=null;
    document.getElementById("ultimaHora").textContent="--";
    document.getElementById("ultimaData").textContent="Aguardando registros";
    document.getElementById("ultimaResumo").textContent="Nenhuma localização";
-   document.getElementById("ultimaCoordenada").textContent=
-    "Aguardando compartilhamento autorizado.";
+   document.getElementById("ultimaCoordenada").textContent="Aguardando compartilhamento autorizado.";
   }
 
   desenharMarcadorAtual();
   mostrarHistorico();
-
-  document.getElementById("atualizacao").textContent=
-   new Date().toLocaleTimeString("pt-BR");
-
+  document.getElementById("atualizacao").textContent=new Date().toLocaleTimeString("pt-BR");
   mensagemPainel.textContent="Dados atualizados.";
-
  }catch(error){
   console.error("Erro ao consultar Supabase:",error);
-  mensagemPainel.textContent=
-   "Não foi possível atualizar. Verifique as permissões da tabela.";
+  mensagemPainel.textContent="Não foi possível atualizar. Verifique as permissões da tabela.";
  }finally{
   carregando=false;
  }
 }
 
-/* UM ÚNICO MARCADOR NO MAPA */
 function desenharMarcadorAtual(){
  if(!mapa)return;
-
  if(!ultimoPonto){
   if(marcadorAtual){
    mapa.removeLayer(marcadorAtual);
@@ -492,21 +465,15 @@ function desenharMarcadorAtual(){
   return;
  }
 
- const posicao=[
-  Number(ultimoPonto.latitude),
-  Number(ultimoPonto.longitude)
- ];
-
- const conteudo=
-  "<b>Localização mais recente</b><br>"+
+ const posicao=[Number(ultimoPonto.latitude),Number(ultimoPonto.longitude)];
+ const conteudo="<b>Localização mais recente</b><br>"+
   formatarData(ultimoPonto.created_at)+"<br>"+
   "Latitude: "+ultimoPonto.latitude+"<br>"+
   "Longitude: "+ultimoPonto.longitude;
 
  if(!marcadorAtual){
-  marcadorAtual=L.marker(posicao,{icon:iconeRosa()}).addTo(mapa);
+  marcadorAtual=L.marker(posicao,{icon:iconeFoto()}).addTo(mapa);
   marcadorAtual.bindPopup(conteudo);
-
   if(primeiraCarga){
    mapa.setView(posicao,16);
    primeiraCarga=false;
@@ -520,68 +487,49 @@ function desenharMarcadorAtual(){
 function mostrarHistorico(){
  const area=document.getElementById("historico");
  area.innerHTML="";
-
  let lista=registrosAtuais;
-
  if(filtroAtual==="hoje"){
   const inicio=new Date();
   inicio.setHours(0,0,0,0);
   lista=registrosAtuais.filter(item=>new Date(item.created_at)>=inicio);
  }
-
  if(!lista.length){
   area.innerHTML='<div class="vazio">Nenhum registro encontrado para este filtro.</div>';
   return;
  }
-
  lista.forEach((item,index)=>{
   const registro=document.createElement("article");
   registro.className="registro";
-
   const info=document.createElement("div");
   info.className="registro-info";
-
   const titulo=document.createElement("strong");
   titulo.textContent="REGISTRO "+(index+1);
-
   const horario=document.createElement("p");
   horario.textContent="Data: "+formatarData(item.created_at);
-
   const coordenadas=document.createElement("p");
   coordenadas.textContent="Lat: "+item.latitude+" | Long: "+item.longitude;
-
   info.append(titulo,horario,coordenadas);
-
   const acoes=document.createElement("div");
   acoes.className="registro-acoes";
-
   const verMapa=document.createElement("button");
   verMapa.textContent="VER NO MAPA";
-
   verMapa.addEventListener("click",()=>{
    const posicao=[Number(item.latitude),Number(item.longitude)];
    mapa.setView(posicao,17);
-
    if(marcadorAtual){
     marcadorAtual.setLatLng(posicao);
-    marcadorAtual.setPopupContent(
-     "<b>Registro do histórico</b><br>"+
+    marcadorAtual.setPopupContent("<b>Registro do histórico</b><br>"+
      formatarData(item.created_at)+"<br>"+
-     "Latitude: "+item.latitude+"<br>"+
-     "Longitude: "+item.longitude
-    );
+     "Latitude: "+item.latitude+"<br>Longitude: "+item.longitude);
     marcadorAtual.openPopup();
    }
   });
-
   const google=document.createElement("button");
   google.textContent="GOOGLE MAPS";
-
   google.addEventListener("click",()=>{
    const url="https://www.google.com/maps?q="+item.latitude+","+item.longitude;
    window.open(url,"_blank","noopener");
   });
-
   acoes.append(verMapa,google);
   registro.append(info,acoes);
   area.appendChild(registro);
@@ -597,23 +545,12 @@ document.querySelectorAll("[data-filtro]").forEach(botao=>{
  });
 });
 
-document.getElementById("atualizar").addEventListener("click",()=>{
- carregarLocalizacoes();
-});
-
-document.getElementById("ajustarMapa").addEventListener("click",()=>{
- centralizarUltimo();
-});
-
-document.getElementById("centralizar").addEventListener("click",()=>{
- centralizarUltimo();
-});
+document.getElementById("atualizar").addEventListener("click",carregarLocalizacoes);
+document.getElementById("ajustarMapa").addEventListener("click",centralizarUltimo);
+document.getElementById("centralizar").addEventListener("click",centralizarUltimo);
 
 banco.auth.onAuthStateChange((evento,sessao)=>{
- if(evento==="SIGNED_OUT"){
-  abrirLogin();
- }
-
+ if(evento==="SIGNED_OUT")abrirLogin();
  if(evento==="SIGNED_IN"&&sessao?.user){
   if((sessao.user.email||"").toLowerCase()===EMAIL_ADMIN.toLowerCase()){
    abrirPainel();
