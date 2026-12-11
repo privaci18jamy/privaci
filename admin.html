@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100811">
+<title>DZ Localizador | Admin</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#100811;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+:root{--rosa:#ff4fa3;--card:#211522;--cinza:#c7b7c5}
+header{padding:18px 20px;background:#190e1b;border-bottom:1px solid #40223a;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:21px;font-weight:900}
+.logo span{color:var(--rosa)}
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--rosa);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+#sair{display:none;background:#43233a}
+main{max-width:1100px;margin:auto;padding:20px}
+.login{max-width:390px;margin:65px auto;background:var(--card);padding:25px;border-radius:17px;border:1px solid #512745}
+h2{font-size:21px;margin-bottom:18px}
+input{width:100%;padding:14px;margin:8px 0 14px;background:#120d14;border:1px solid #60405a;border-radius:9px;color:white;font-size:15px}
+label{font-size:13px;color:var(--cinza)}
+.login button{width:100%;margin-top:8px}
+#mensagem{font-size:13px;color:#ff8fc4;margin-top:14px;line-height:1.5}
+#painel{display:none}
+.resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.card{background:var(--card);padding:18px;border-radius:13px;border:1px solid #40223a}
+.card small{color:var(--cinza)}
+.card strong{display:block;font-size:27px;color:var(--rosa);margin-top:9px}
+#mapa{height:390px;border-radius:14px;border:1px solid #633451;z-index:1}
+.secao{margin-top:22px}
+.secao h2{margin-bottom:12px}
+.registro{background:var(--card);padding:15px;margin:10px 0;border-radius:10px;border-left:3px solid var(--rosa);font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.registro a{color:#ff8fc4}
+.vazio{color:var(--cinza);padding:20px;text-align:center;background:var(--card);border-radius:10px}
+.aviso{font-size:12px;color:var(--cinza);line-height:1.6;margin-top:15px}
+@media(max-width:500px){header{padding:15px}.logo{font-size:17px}main{padding:14px}#mapa{height:330px}}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">DZ <span>LOCALIZADOR</span></div>
+ <button id="sair">SAIR</button>
+</header>
+
+<main>
+
+<section class="login" id="login">
+ <h2>Entrar no painel</h2>
+
+ <label for="email">E-mail</label>
+ <input id="email" type="email" placeholder="Seu e-mail" autocomplete="username">
+
+ <label for="senha">Senha</label>
+ <input id="senha" type="password" placeholder="Sua senha" autocomplete="current-password">
+
+ <button id="entrar">ENTRAR NO ADMIN</button>
+ <p id="mensagem">Acesso restrito ao administrador.</p>
+</section>
+
+<section id="painel">
+
+ <h2>Painel de controle</h2>
+ <p style="color:#c7b7c5;font-size:13px">Localizações compartilhadas voluntariamente.</p>
+
+ <div class="resumo">
+  <div class="card">
+   <small>Registros recebidos</small>
+   <strong id="total">0</strong>
+  </div>
+  <div class="card">
+   <small>Última atualização</small>
+   <strong id="ultima" style="font-size:15px">--</strong>
+  </div>
+ </div>
+
+ <div class="secao">
+  <h2>Mapa de localizações</h2>
+  <div id="mapa"></div>
+ </div>
+
+ <div class="secao">
+  <h2>Histórico de registros</h2>
+  <div id="historico">
+   <div class="vazio">Carregando registros...</div>
+  </div>
+ </div>
+
+ <p class="aviso">
+  O painel apresenta os pontos enviados à tabela deslocalizador.
+  A localização só é recebida quando a pessoa autoriza o GPS
+  no navegador. Os registros não identificam automaticamente
+  quem enviou cada posição.
+ </p>
+
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const SUPABASE_URL="https://jcgsyrlnpuovcmbwfxlt.supabase.co";
+const SUPABASE_KEY="sb_publishable_JtDUwr6qwIu-SDpBG9zNog_3JwPqx9H";
+
+const banco=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const login=document.getElementById("login");
+const painel=document.getElementById("painel");
+const mensagem=document.getElementById("mensagem");
+const botaoEntrar=document.getElementById("entrar");
+const botaoSair=document.getElementById("sair");
+
+let mapa=null;
+let marcadores=null;
+let intervalo=null;
+
+function mostrarPainel(){
+ login.style.display="none";
+ painel.style.display="block";
+ botaoSair.style.display="block";
+
+ if(!mapa){
+  mapa=L.map("mapa").setView([-2.53,-44.28],5);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+   attribution:"© OpenStreetMap"
+  }).addTo(mapa);
+
+  marcadores=L.featureGroup().addTo(mapa);
+ }
+
+ setTimeout(()=>mapa.invalidateSize(),200);
+ carregarLocalizacoes();
+
+ if(intervalo)clearInterval(intervalo);
+ intervalo=setInterval(carregarLocalizacoes,10000);
+}
+
+function mostrarLogin(){
+ login.style.display="block";
+ painel.style.display="none";
+ botaoSair.style.display="none";
+ if(intervalo)clearInterval(intervalo);
+ intervalo=null;
+}
+
+async function verificarSessao(){
+ const {data,error}=await banco.auth.getSession();
+
+ if(error){
+  mensagem.textContent="Erro ao verificar sessão.";
+  return;
+ }
+
+ if(data.session){
+  if(data.session.user.email!=="lucas4430305@gmail.com"){
+   await banco.auth.signOut();
+   mensagem.textContent="Esta conta não está autorizada.";
+   return;
+  }
+  mostrarPainel();
+ }else{
+  mostrarLogin();
+ }
+}
+
+botaoEntrar.addEventListener("click",async()=>{
+ const email=document.getElementById("email").value.trim();
+ const senha=document.getElementById("senha").value;
+
+ if(!email||!senha){
+  mensagem.textContent="Informe seu e-mail e sua senha.";
+  return;
+ }
+
+ botaoEntrar.disabled=true;
+ mensagem.textContent="Verificando acesso...";
+
+ const {data,error}=await banco.auth.signInWithPassword({
+  email,
+  password:senha
+ });
+
+ botaoEntrar.disabled=false;
+
+ if(error){
+  mensagem.textContent="Não foi possível entrar. Confira e-mail e senha.";
+  return;
+ }
+
+ if(data.user.email!=="lucas4430305@gmail.com"){
+  await banco.auth.signOut();
+  mensagem.textContent="Esta conta não está autorizada.";
+  return;
+ }
+
+ mensagem.textContent="";
+ mostrarPainel();
+});
+
+botaoSair.addEventListener("click",async()=>{
+ if(intervalo)clearInterval(intervalo);
+ await banco.auth.signOut();
+ mostrarLogin();
+ mensagem.textContent="Você saiu do painel.";
+});
+
+async function carregarLocalizacoes(){
+
+ const {data,error}=await banco
+  .from("deslocalizador")
+  .select("id,latitude,longitude,created_at")
+  .order("created_at",{ascending:false})
+  .limit(500);
+
+ if(error){
+  document.getElementById("historico").innerHTML=
+   '<div class="vazio">Erro ao carregar. Verifique sua conexão e as permissões da tabela.</div>';
+  console.error(error);
+  return;
+ }
+
+ const registros=data||[];
+
+ document.getElementById("total").textContent=registros.length;
+
+ document.getElementById("ultima").textContent=
+  registros.length
+   ?new Date(registros[0].created_at).toLocaleString("pt-BR")
+   :"Nenhum registro";
+
+ marcadores.clearLayers();
+
+ const historico=document.getElementById("historico");
+
+ if(registros.length===0){
+  historico.innerHTML='<div class="vazio">Nenhuma localização recebida ainda.</div>';
+  return;
+ }
+
+ historico.innerHTML="";
+
+ registros.forEach((item,index)=>{
+
+  const lat=Number(item.latitude);
+  const lng=Number(item.longitude);
+
+  if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+  if(lat < -90 || lat > 90 || lng < -180 || lng > 180)return;
+
+  const dataFormatada=new Date(item.created_at).toLocaleString("pt-BR");
+
+  const marcador=L.marker([lat,lng]).bindPopup(
+   "<b>Localização recebida</b><br>"+dataFormatada
+  );
+
+  marcadores.addLayer(marcador);
+
+  const registro=document.createElement("div");
+  registro.className="registro";
+
+  const titulo=document.createElement("strong");
+  titulo.textContent="Registro "+(index+1);
+
+  const horario=document.createElement("div");
+  horario.textContent="Data: "+dataFormatada;
+
+  const coordenadas=document.createElement("div");
+  coordenadas.textContent="Latitude: "+lat+" | Longitude: "+lng;
+
+  const link=document.createElement("a");
+  link.href="https://www.google.com/maps?q="+lat+","+lng;
+  link.target="_blank";
+  link.rel="noopener";
+  link.textContent="Abrir no Google Maps";
+
+  registro.append(titulo,horario,coordenadas,link);
+  historico.appendChild(registro);
+ });
+
+ if(marcadores.getLayers().length){
+  mapa.fitBounds(marcadores.getBounds().pad(0.15),{maxZoom:15});
+ }
+}
+
+verificarSessao();
+</script>
+
+</body>
+</html>
