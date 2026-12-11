@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100811">
+<title>DZ Localizador</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:
+ linear-gradient(rgba(10,5,12,.72),rgba(10,5,12,.82)),
+ url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85")
+ center/cover fixed;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+}
+
+.container{
+ width:100%;
+ max-width:420px;
+ text-align:center;
+ padding:32px 22px;
+ background:rgba(18,10,19,.78);
+ border:1px solid rgba(255,79,163,.25);
+ border-radius:20px;
+ backdrop-filter:blur(10px);
+ box-shadow:0 15px 50px rgba(0,0,0,.4);
+}
+
+.logo{
+ font-size:27px;
+ font-weight:900;
+ letter-spacing:1px;
+ margin-bottom:28px;
+}
+
+.logo span{color:#ff4fa3}
+
+.profile-photo{
+ width:130px;
+ height:130px;
+ border-radius:50%;
+ object-fit:cover;
+ border:3px solid #ff4fa3;
+ box-shadow:0 0 25px rgba(255,79,163,.35);
+ margin-bottom:24px;
+ background:#241421;
+}
+
+h2{
+ font-size:21px;
+ margin-bottom:12px;
+}
+
+.description{
+ font-size:14px;
+ line-height:1.7;
+ color:#e0d4df;
+ margin-bottom:24px;
+}
+
+button{
+ width:100%;
+ padding:18px 12px;
+ border:0;
+ border-radius:11px;
+ background:linear-gradient(135deg,#ff4fa3,#e72b85);
+ color:white;
+ font-size:15px;
+ font-weight:900;
+ cursor:pointer;
+ box-shadow:0 5px 20px rgba(255,79,163,.25);
+}
+
+button:disabled{
+ opacity:.6;
+ cursor:wait;
+}
+
+.privacy{
+ margin-top:20px;
+ padding:14px;
+ border-radius:10px;
+ background:rgba(255,79,163,.08);
+ border:1px solid rgba(255,79,163,.15);
+ color:#e7dce5;
+ font-size:12px;
+ line-height:1.7;
+}
+
+.status{
+ margin-top:17px;
+ font-size:13px;
+ color:#ff8fc4;
+ line-height:1.5;
+}
+
+footer{
+ margin-top:27px;
+ font-size:11px;
+ color:#b99bab;
+ letter-spacing:2px;
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+ <div class="logo">
+  DZ <span>LOCALIZADOR</span>
+ </div>
+
+ <img
+  class="profile-photo"
+  src="foto-perfil.jpg"
+  alt="Foto de perfil"
+ >
+
+ <h2>Compartilhar localização</h2>
+
+ <p class="description">
+  Para compartilhar sua localização com o responsável
+  por este link, toque no botão abaixo.
+ </p>
+
+ <button id="autorizar">
+  AUTORIZAR LOCALIZAÇÃO
+ </button>
+
+ <div class="privacy">
+  Ao continuar, seu navegador solicitará permissão
+  para acessar o GPS. Se você autorizar, suas coordenadas
+  serão enviadas ao responsável pelo link.
+  Você pode interromper o compartilhamento quando quiser.
+ </div>
+
+ <div class="status" id="status">
+  Aguardando autorização.
+ </div>
+
+ <footer>DZ LOCALIZADOR</footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+"https://jcgsyrlnpuovcmbwfxlt.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_JtDUwr6qwIu-SDpBG9zNog_3JwPqx9H";
+
+const banco = supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const botao = document.getElementById("autorizar");
+const statusEl = document.getElementById("status");
+
+let watchId = null;
+let enviando = false;
+let requisicaoEmAndamento = false;
+
+function mostrarStatus(mensagem){
+ statusEl.textContent = mensagem;
+}
+
+async function enviarPosicao(position){
+
+ if(requisicaoEmAndamento) return;
+
+ requisicaoEmAndamento = true;
+
+ const latitude = position.coords.latitude;
+ const longitude = position.coords.longitude;
+
+ const {error} = await banco
+  .from("deslocalizador")
+  .insert({
+   latitude:latitude,
+   longitude:longitude
+  });
+
+ requisicaoEmAndamento = false;
+
+ if(error){
+  console.error(error);
+  mostrarStatus("Erro ao enviar localização. Tente novamente.");
+  return;
+ }
+
+ mostrarStatus("Localização compartilhada com sucesso.");
+}
+
+function erroLocalizacao(error){
+
+ if(error.code === 1){
+  mostrarStatus("Você recusou o acesso à localização.");
+ }else if(error.code === 2){
+  mostrarStatus("Não foi possível encontrar sua localização.");
+ }else if(error.code === 3){
+  mostrarStatus("Tempo esgotado. Tente novamente.");
+ }else{
+  mostrarStatus("Erro ao acessar o GPS.");
+ }
+
+ pararCompartilhamento();
+}
+
+function pararCompartilhamento(){
+
+ if(watchId !== null){
+  navigator.geolocation.clearWatch(watchId);
+  watchId = null;
+ }
+
+ enviando = false;
+ botao.disabled = false;
+ botao.textContent = "AUTORIZAR LOCALIZAÇÃO";
+}
+
+botao.addEventListener("click",()=>{
+
+ if(enviando) return;
+
+ if(!navigator.geolocation || !window.isSecureContext){
+  mostrarStatus("É necessário acessar pelo HTTPS e usar um navegador compatível.");
+  return;
+ }
+
+ enviando = true;
+ botao.disabled = true;
+ botao.textContent = "AGUARDANDO GPS...";
+
+ mostrarStatus("Aguardando sua autorização no navegador...");
+
+ watchId = navigator.geolocation.watchPosition(
+  enviarPosicao,
+  erroLocalizacao,
+  {
+   enableHighAccuracy:true,
+   timeout:20000,
+   maximumAge:5000
+  }
+ );
+
+});
+
+window.addEventListener("pagehide",()=>{
+ if(watchId !== null){
+  navigator.geolocation.clearWatch(watchId);
+ }
+});
+
+</script>
+
+</body>
+</html>
