@@ -47,8 +47,9 @@ body{
 .profile-photo{
  display:block;
  width:100%;
- max-width:320px;
- height:220px;
+ max-width:280px;
+ aspect-ratio:9 / 16;
+ height:auto;
  object-fit:cover;
  object-position:center;
  border:2px solid #ff4fa3;
@@ -115,7 +116,7 @@ footer{
 
 @media(max-width:380px){
  .profile-photo{
-  height:190px;
+  max-width:250px;
  }
 }
 </style>
@@ -131,7 +132,7 @@ footer{
 
  <img
   class="profile-photo"
-  src="./mercador.jpg"
+  src="mercado.jpg"
   alt="Foto de apresentação"
  >
 
