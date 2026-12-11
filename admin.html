@@ -6,481 +6,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100811">
 <title>DZ Localizador | Central Admin</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 :root{
- --bg:#100811;
- --panel:#1b111e;
- --card:#241627;
- --rosa:#ff4fa3;
- --rosa2:#e72b85;
- --texto:#fff;
- --muted:#bbaabd;
- --borda:#40263d;
- --verde:#36d6a0;
- --vermelho:#ff6685;
+ --bg:#100811;--panel:#1b111e;--card:#241627;
+ --rosa:#ff4fa3;--rosa2:#e72b85;--texto:#fff;
+ --muted:#bbaabd;--borda:#40263d;
+ --verde:#36d6a0;--vermelho:#ff6685;
 }
-
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
- background:var(--bg);
- color:var(--texto);
- font-family:Arial,sans-serif;
- min-height:100vh;
-}
-
-button,input{
- font:inherit;
-}
-
-button{
- cursor:pointer;
- border:0;
-}
-
-.topbar{
- height:70px;
- background:#190e1b;
- border-bottom:1px solid var(--borda);
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 22px;
- position:sticky;
- top:0;
- z-index:1000;
-}
-
-.logo{
- font-size:21px;
- font-weight:900;
- letter-spacing:.5px;
-}
-
-.logo span{color:var(--rosa)}
-
-.top-right{
- display:flex;
- align-items:center;
- gap:12px;
-}
-
-.admin-label{
- font-size:11px;
- color:var(--muted);
-}
-
-.btn{
- padding:11px 15px;
- border-radius:9px;
- background:var(--rosa);
- color:white;
- font-size:12px;
- font-weight:800;
- transition:.2s;
-}
-
+body{background:var(--bg);color:var(--texto);font-family:Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.topbar{height:70px;background:#190e1b;border-bottom:1px solid var(--borda);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:1000}
+.logo{font-size:21px;font-weight:900;letter-spacing:.5px}
+.logo span,.login-logo span{color:var(--rosa)}
+.top-right{display:flex;align-items:center;gap:12px}
+.admin-label{font-size:11px;color:var(--muted)}
+.btn{padding:11px 15px;border-radius:9px;background:var(--rosa);color:white;font-size:12px;font-weight:800;transition:.2s}
 .btn:hover{background:var(--rosa2)}
-
-.btn-dark{
- background:#382038;
- border:1px solid #633451;
-}
-
+.btn-dark{background:#382038;border:1px solid #633451}
 .btn-dark:hover{background:#512b4a}
-
-.btn-danger{
- background:#48202f;
- border:1px solid #71334c;
-}
-
-main{
- max-width:1250px;
- margin:auto;
- padding:25px 20px 50px;
-}
-
-.login{
- width:100%;
- max-width:400px;
- margin:65px auto;
- background:var(--panel);
- border:1px solid var(--borda);
- border-radius:18px;
- padding:28px;
- box-shadow:0 15px 50px #0007;
-}
-
-.login-logo{
- text-align:center;
- font-size:27px;
- font-weight:900;
- margin-bottom:25px;
-}
-
-.login-logo span{color:var(--rosa)}
-
-.login h2{
- font-size:20px;
- margin-bottom:8px;
-}
-
-.login p{
- font-size:13px;
- color:var(--muted);
- line-height:1.6;
- margin-bottom:20px;
-}
-
-label{
- display:block;
- font-size:12px;
- color:var(--muted);
- margin:13px 0 7px;
-}
-
-input{
- width:100%;
- padding:14px;
- background:#100b12;
- border:1px solid #56364f;
- border-radius:9px;
- outline:none;
- color:white;
-}
-
-input:focus{
- border-color:var(--rosa);
- box-shadow:0 0 0 2px #ff4fa322;
-}
-
-.login .btn{
- width:100%;
- margin-top:18px;
- padding:15px;
-}
-
-#mensagemLogin{
- margin-top:15px;
- color:#ff8fc4;
- font-size:12px;
- line-height:1.5;
-}
-
+.btn-danger{background:#48202f;border:1px solid #71334c}
+main{max-width:1250px;margin:auto;padding:25px 20px 50px}
+.login{width:100%;max-width:400px;margin:65px auto;background:var(--panel);border:1px solid var(--borda);border-radius:18px;padding:28px;box-shadow:0 15px 50px #0007}
+.login-logo{text-align:center;font-size:27px;font-weight:900;margin-bottom:25px}
+.login h2{font-size:20px;margin-bottom:8px}
+.login p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+label{display:block;font-size:12px;color:var(--muted);margin:13px 0 7px}
+input{width:100%;padding:14px;background:#100b12;border:1px solid #56364f;border-radius:9px;outline:none;color:white}
+input:focus{border-color:var(--rosa);box-shadow:0 0 0 2px #ff4fa322}
+.login .btn{width:100%;margin-top:18px;padding:15px}
+#mensagemLogin{margin-top:15px;color:#ff8fc4;font-size:12px;line-height:1.5}
 #painel{display:none}
-
-.boas-vindas{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:15px;
- flex-wrap:wrap;
- margin-bottom:22px;
-}
-
-.boas-vindas h1{
- font-size:25px;
- margin-bottom:7px;
-}
-
-.boas-vindas p{
- font-size:13px;
- color:var(--muted);
-}
-
-.status-online{
- display:flex;
- align-items:center;
- gap:7px;
- color:var(--verde);
- font-size:12px;
-}
-
-.ponto-online{
- width:8px;
- height:8px;
- background:var(--verde);
- border-radius:50%;
- box-shadow:0 0 10px var(--verde);
-}
-
-.metricas{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:14px;
- margin-bottom:20px;
-}
-
-.metrica{
- background:var(--card);
- border:1px solid var(--borda);
- border-radius:14px;
- padding:19px;
- min-width:0;
-}
-
-.metrica-top{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px;
- color:var(--muted);
- font-size:12px;
-}
-
-.icone{
- width:35px;
- height:35px;
- display:grid;
- place-items:center;
- border-radius:10px;
- background:#ff4fa31b;
- color:var(--rosa);
- font-size:17px;
-}
-
-.valor{
- display:block;
- font-size:29px;
- font-weight:900;
- color:var(--rosa);
- margin-top:15px;
- overflow-wrap:anywhere;
-}
-
-.subvalor{
- color:var(--muted);
- font-size:11px;
- margin-top:6px;
-}
-
-.grid-principal{
- display:grid;
- grid-template-columns:minmax(0,1.65fr) minmax(250px,.75fr);
- gap:16px;
- margin-bottom:18px;
-}
-
-.bloco{
- background:var(--card);
- border:1px solid var(--borda);
- border-radius:14px;
- padding:18px;
- min-width:0;
-}
-
-.bloco-titulo{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- flex-wrap:wrap;
- margin-bottom:16px;
-}
-
-.bloco-titulo h2{
- font-size:16px;
-}
-
-.bloco-titulo small{
- color:var(--muted);
- font-size:11px;
-}
-
-#mapa{
- width:100%;
- height:390px;
- border-radius:11px;
- overflow:hidden;
- background:#160e19;
- z-index:1;
-}
-
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip{
- background:#241627;
- color:white;
-}
-
-.leaflet-popup-content{
- line-height:1.7;
-}
-
-.pink-marker{
- width:18px;
- height:18px;
- border-radius:50%;
- background:#ff4fa3;
- border:3px solid white;
- box-shadow:0 0 0 5px #ff4fa344,0 2px 10px #0008;
-}
-
-.ultima-caixa{
- background:#160e19;
- border:1px solid var(--borda);
- border-radius:11px;
- padding:15px;
- margin-bottom:12px;
-}
-
-.ultima-caixa small{
- color:var(--muted);
- font-size:11px;
-}
-
-.ultima-caixa strong{
- display:block;
- font-size:15px;
- color:var(--rosa);
- margin-top:8px;
- line-height:1.5;
-}
-
-.ultima-caixa p{
- font-size:12px;
- color:var(--muted);
- margin-top:7px;
- line-height:1.6;
- overflow-wrap:anywhere;
-}
-
-.info-linha{
- padding:13px 0;
- border-bottom:1px solid var(--borda);
- display:flex;
- justify-content:space-between;
- gap:12px;
- font-size:12px;
-}
-
+.boas-vindas{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.boas-vindas h1{font-size:25px;margin-bottom:7px}
+.boas-vindas p{font-size:13px;color:var(--muted)}
+.status-online{display:flex;align-items:center;gap:7px;color:var(--verde);font-size:12px}
+.ponto-online{width:8px;height:8px;background:var(--verde);border-radius:50%;box-shadow:0 0 10px var(--verde)}
+.metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.metrica{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:19px;min-width:0}
+.metrica-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.icone{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#ff4fa31b;color:var(--rosa);font-size:17px}
+.valor{display:block;font-size:29px;font-weight:900;color:var(--rosa);margin-top:15px;overflow-wrap:anywhere}
+.subvalor{color:var(--muted);font-size:11px;margin-top:6px}
+.grid-principal{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.75fr);gap:16px;margin-bottom:18px}
+.bloco{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:18px;min-width:0}
+.bloco-titulo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.bloco-titulo h2{font-size:16px}
+.bloco-titulo small{color:var(--muted);font-size:11px}
+#mapa{width:100%;height:390px;border-radius:11px;overflow:hidden;background:#160e19;z-index:1}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#241627;color:white}
+.leaflet-popup-content{line-height:1.7}
+.pink-marker{width:18px;height:18px;border-radius:50%;background:#ff4fa3;border:3px solid white;box-shadow:0 0 0 5px #ff4fa344,0 2px 10px #0008}
+.ultima-caixa{background:#160e19;border:1px solid var(--borda);border-radius:11px;padding:15px;margin-bottom:12px}
+.ultima-caixa small{color:var(--muted);font-size:11px}
+.ultima-caixa strong{display:block;font-size:15px;color:var(--rosa);margin-top:8px;line-height:1.5}
+.ultima-caixa p{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.6;overflow-wrap:anywhere}
+.info-linha{padding:13px 0;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:12px;font-size:12px}
 .info-linha span{color:var(--muted)}
 .info-linha strong{text-align:right}
-
-.acoes{
- display:flex;
- flex-wrap:wrap;
- gap:9px;
-}
-
-.filtros{
- display:flex;
- gap:8px;
- flex-wrap:wrap;
-}
-
-.filtro{
- padding:9px 13px;
- border-radius:8px;
- background:#160e19;
- border:1px solid var(--borda);
- color:var(--muted);
- font-size:11px;
- font-weight:bold;
-}
-
-.filtro.ativo{
- color:white;
- background:#542744;
- border-color:var(--rosa);
-}
-
-.historico-lista{
- display:flex;
- flex-direction:column;
- gap:10px;
-}
-
-.registro{
- background:#190f1d;
- border:1px solid var(--borda);
- border-left:3px solid var(--rosa);
- border-radius:10px;
- padding:14px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
-}
-
-.registro-info{
- min-width:0;
-}
-
-.registro-info strong{
- display:block;
- font-size:13px;
- margin-bottom:7px;
-}
-
-.registro-info p{
- color:var(--muted);
- font-size:11px;
- line-height:1.7;
- overflow-wrap:anywhere;
-}
-
-.registro-acoes{
- display:flex;
- flex-direction:column;
- gap:7px;
- flex-shrink:0;
-}
-
-.registro-acoes button{
- padding:9px 11px;
- border-radius:7px;
- background:#42203a;
- color:#ff9ac8;
- font-size:10px;
- font-weight:bold;
-}
-
-.registro-acoes button:hover{
- background:#633451;
-}
-
-.vazio{
- text-align:center;
- padding:35px 15px;
- color:var(--muted);
- font-size:13px;
- line-height:1.7;
- background:#190f1d;
- border-radius:10px;
-}
-
-.aviso{
- color:var(--muted);
- font-size:11px;
- line-height:1.7;
- margin-top:17px;
-}
-
-.rodape{
- text-align:center;
- color:#806d80;
- font-size:10px;
- letter-spacing:2px;
- padding:30px 0 10px;
-}
-
-#mensagemPainel{
- color:#ff9ac8;
- font-size:12px;
- margin-top:12px;
-}
-
+.acoes{display:flex;flex-wrap:wrap;gap:9px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap}
+.filtro{padding:9px 13px;border-radius:8px;background:#160e19;border:1px solid var(--borda);color:var(--muted);font-size:11px;font-weight:bold}
+.filtro.ativo{color:white;background:#542744;border-color:var(--rosa)}
+.historico-lista{display:flex;flex-direction:column;gap:10px}
+.registro{background:#190f1d;border:1px solid var(--borda);border-left:3px solid var(--rosa);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.registro-info{min-width:0}
+.registro-info strong{display:block;font-size:13px;margin-bottom:7px}
+.registro-info p{color:var(--muted);font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.registro-acoes{display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+.registro-acoes button{padding:9px 11px;border-radius:7px;background:#42203a;color:#ff9ac8;font-size:10px;font-weight:bold}
+.registro-acoes button:hover{background:#633451}
+.vazio{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px;line-height:1.7;background:#190f1d;border-radius:10px}
+.aviso{color:var(--muted);font-size:11px;line-height:1.7;margin-top:17px}
+.rodape{text-align:center;color:#806d80;font-size:10px;letter-spacing:2px;padding:30px 0 10px}
+#mensagemPainel{color:#ff9ac8;font-size:12px;margin-top:12px}
 .escondido{display:none!important}
-
 @media(max-width:800px){
  .metricas{grid-template-columns:repeat(2,minmax(0,1fr))}
  .grid-principal{grid-template-columns:1fr}
  #mapa{height:340px}
 }
-
 @media(max-width:480px){
  .topbar{height:62px;padding:0 13px}
  .logo{font-size:17px}
@@ -498,12 +106,10 @@ input:focus{
 }
 </style>
 </head>
-
 <body>
 
 <header class="topbar">
  <div class="logo">DZ <span>LOCALIZADOR</span></div>
-
  <div class="top-right">
   <span class="admin-label">CENTRAL ADMINISTRATIVA</span>
   <button class="btn btn-danger escondido" id="sair">SAIR</button>
@@ -511,124 +117,77 @@ input:focus{
 </header>
 
 <main>
-
 <section class="login" id="login">
-
  <div class="login-logo">DZ <span>LOCALIZADOR</span></div>
-
  <h2>Acesso administrativo</h2>
  <p>Entre com sua conta autorizada para acessar o painel de controle.</p>
-
  <form id="formLogin">
   <label for="email">E-mail administrativo</label>
   <input id="email" type="email" placeholder="Seu e-mail" autocomplete="username" required>
-
   <label for="senha">Senha</label>
   <input id="senha" type="password" placeholder="Sua senha" autocomplete="current-password" required>
-
   <button class="btn" id="entrar" type="submit">ENTRAR NO PAINEL</button>
  </form>
-
  <div id="mensagemLogin">Acesso restrito ao administrador.</div>
-
 </section>
 
 <section id="painel">
-
  <div class="boas-vindas">
   <div>
    <h1>Visão geral</h1>
    <p>Central de monitoramento de compartilhamentos autorizados.</p>
   </div>
-
-  <div class="status-online">
-   <span class="ponto-online"></span>
-   PAINEL CONECTADO
-  </div>
+  <div class="status-online"><span class="ponto-online"></span>PAINEL CONECTADO</div>
  </div>
 
  <div class="metricas">
-
   <div class="metrica">
-   <div class="metrica-top">
-    Total de registros
-    <span class="icone">⌖</span>
-   </div>
+   <div class="metrica-top">Total de registros <span class="icone">⌖</span></div>
    <strong class="valor" id="total">0</strong>
-   <div class="subvalor">Registros carregados</div>
+   <div class="subvalor">Registros armazenados</div>
   </div>
-
   <div class="metrica">
-   <div class="metrica-top">
-    Registros de hoje
-    <span class="icone">◷</span>
-   </div>
+   <div class="metrica-top">Registros de hoje <span class="icone">◷</span></div>
    <strong class="valor" id="hoje">0</strong>
    <div class="subvalor">Desde a meia-noite</div>
   </div>
-
   <div class="metrica">
-   <div class="metrica-top">
-    Último recebimento
-    <span class="icone">⌁</span>
-   </div>
+   <div class="metrica-top">Último recebimento <span class="icone">⌁</span></div>
    <strong class="valor" id="ultimaHora" style="font-size:16px">--</strong>
    <div class="subvalor" id="ultimaData">Aguardando registros</div>
   </div>
-
  </div>
 
  <div class="grid-principal">
-
   <section class="bloco">
    <div class="bloco-titulo">
     <div>
      <h2>Mapa de localizações</h2>
-     <small>Posições registradas no sistema</small>
+     <small>Exibindo somente a localização mais recente</small>
     </div>
-    <button class="btn btn-dark" id="ajustarMapa">VER TODOS</button>
+    <button class="btn btn-dark" id="ajustarMapa">VER ÚLTIMO PONTO</button>
    </div>
-
    <div id="mapa"></div>
-
    <div class="acoes" style="margin-top:12px">
     <button class="btn btn-dark" id="centralizar">CENTRALIZAR ÚLTIMO PONTO</button>
    </div>
   </section>
 
   <aside class="bloco">
-   <div class="bloco-titulo">
-    <h2>Última localização</h2>
-   </div>
-
+   <div class="bloco-titulo"><h2>Última localização</h2></div>
    <div class="ultima-caixa">
     <small>Recebimento mais recente</small>
     <strong id="ultimaResumo">Nenhuma localização</strong>
     <p id="ultimaCoordenada">Aguardando compartilhamento autorizado.</p>
    </div>
-
-   <div class="info-linha">
-    <span>Atualização</span>
-    <strong id="atualizacao">--</strong>
-   </div>
-
-   <div class="info-linha">
-    <span>Intervalo</span>
-    <strong>10 segundos</strong>
-   </div>
-
-   <div class="info-linha">
-    <span>Conta</span>
-    <strong>Administrador</strong>
-   </div>
-
+   <div class="info-linha"><span>Atualização</span><strong id="atualizacao">--</strong></div>
+   <div class="info-linha"><span>Intervalo</span><strong>10 segundos</strong></div>
+   <div class="info-linha"><span>Conta</span><strong>Administrador</strong></div>
    <div class="acoes" style="margin-top:17px">
     <button class="btn" id="atualizar">ATUALIZAR AGORA</button>
    </div>
-
    <div id="mensagemPainel"></div>
   </aside>
-
  </div>
 
  <section class="bloco">
@@ -637,92 +196,66 @@ input:focus{
     <h2>Histórico de localizações</h2>
     <small id="quantidadeHistorico">Últimos registros recebidos</small>
    </div>
-
    <div class="filtros">
     <button class="filtro ativo" data-filtro="todos">TODOS</button>
     <button class="filtro" data-filtro="hoje">HOJE</button>
    </div>
   </div>
-
   <div class="historico-lista" id="historico">
    <div class="vazio">Carregando histórico...</div>
   </div>
  </section>
 
  <p class="aviso">
-  Privacidade: este painel exibe somente registros enviados à tabela
-  deslocalizador por pessoas que autorizaram o compartilhamento da
-  localização no navegador. Os registros atuais não possuem identificação
-  individual nem separação por link. O mapa representa os pontos recebidos,
-  não necessariamente uma pessoa em tempo real.
+  Privacidade: este painel exibe registros enviados à tabela deslocalizador
+  por pessoas que autorizaram o compartilhamento no navegador. O histórico
+  contém registros de localização, não identificação individual de pessoas.
  </p>
-
 </section>
 
 <div class="rodape">DZ LOCALIZADOR • CENTRAL ADMINISTRATIVA</div>
-
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-/* CONFIGURAÇÃO SUPABASE */
+const SUPABASE_URL="https://jcgsyrlnpuovcmbwfxlt.supabase.co";
+const SUPABASE_KEY="sb_publishable_JtDUwr6qwIu-SDpBG9zNog_3JwPqx9H";
+const EMAIL_ADMIN="lucas4430305@gmail.com";
 
-const SUPABASE_URL =
-"https://jcgsyrlnpuovcmbwfxlt.supabase.co";
+const banco=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const SUPABASE_KEY =
-"sb_publishable_JtDUwr6qwIu-SDpBG9zNog_3JwPqx9H";
+const login=document.getElementById("login");
+const painel=document.getElementById("painel");
+const mensagemLogin=document.getElementById("mensagemLogin");
+const mensagemPainel=document.getElementById("mensagemPainel");
+const formLogin=document.getElementById("formLogin");
+const botaoEntrar=document.getElementById("entrar");
+const botaoSair=document.getElementById("sair");
 
-const EMAIL_ADMIN =
-"lucas4430305@gmail.com";
-
-const banco = supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-/* ELEMENTOS */
-
-const login = document.getElementById("login");
-const painel = document.getElementById("painel");
-const mensagemLogin = document.getElementById("mensagemLogin");
-const mensagemPainel = document.getElementById("mensagemPainel");
-const formLogin = document.getElementById("formLogin");
-const botaoEntrar = document.getElementById("entrar");
-const botaoSair = document.getElementById("sair");
-
-let mapa = null;
-let grupoMarcadores = null;
-let registrosAtuais = [];
-let intervalo = null;
-let filtroAtual = "todos";
-let primeiraCarga = true;
-let carregando = false;
-let ultimoPonto = null;
-
-/* MAPA */
+let mapa=null;
+let marcadorAtual=null;
+let registrosAtuais=[];
+let intervalo=null;
+let filtroAtual="todos";
+let carregando=false;
+let primeiraCarga=true;
+let ultimoPonto=null;
+let usuarioAutorizado=false;
 
 function iniciarMapa(){
+ if(mapa)return;
 
- if(mapa) return;
+ mapa=L.map("mapa").setView([-2.53,-44.28],5);
 
- mapa = L.map("mapa").setView([-2.53,-44.28],5);
-
- L.tileLayer(
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {
-   attribution:"© OpenStreetMap",
-   maxZoom:19
-  }
- ).addTo(mapa);
-
- grupoMarcadores = L.featureGroup().addTo(mapa);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:"© OpenStreetMap",
+  maxZoom:19
+ }).addTo(mapa);
 }
 
 function iconeRosa(){
-
  return L.divIcon({
   className:"",
   html:'<div class="pink-marker"></div>',
@@ -733,52 +266,34 @@ function iconeRosa(){
 }
 
 function centralizarUltimo(){
-
- if(!ultimoPonto || !mapa) return;
-
- mapa.setView(
-  [ultimoPonto.latitude,ultimoPonto.longitude],
-  16
- );
+ if(!ultimoPonto||!mapa)return;
+ mapa.setView([Number(ultimoPonto.latitude),Number(ultimoPonto.longitude)],16);
+ if(marcadorAtual)marcadorAtual.openPopup();
 }
 
 function ajustarTodos(){
-
- if(!grupoMarcadores || !mapa) return;
-
- if(grupoMarcadores.getLayers().length){
-  mapa.fitBounds(
-   grupoMarcadores.getBounds().pad(.15),
-   {maxZoom:16}
-  );
- }
+ centralizarUltimo();
 }
 
-/* LOGIN */
-
 function abrirPainel(){
-
+ usuarioAutorizado=true;
  login.style.display="none";
  painel.style.display="block";
  botaoSair.classList.remove("escondido");
 
  iniciarMapa();
 
- setTimeout(()=>{
-  mapa.invalidateSize();
- },250);
-
+ setTimeout(()=>mapa.invalidateSize(),250);
  carregarLocalizacoes();
 
- if(intervalo) clearInterval(intervalo);
-
+ if(intervalo)clearInterval(intervalo);
  intervalo=setInterval(()=>{
   carregarLocalizacoes();
  },10000);
 }
 
 function abrirLogin(){
-
+ usuarioAutorizado=false;
  login.style.display="block";
  painel.style.display="none";
  botaoSair.classList.add("escondido");
@@ -790,7 +305,6 @@ function abrirLogin(){
 }
 
 async function verificarSessao(){
-
  mensagemLogin.textContent="Verificando sessão...";
 
  const {data,error}=await banco.auth.getSession();
@@ -819,13 +333,12 @@ async function verificarSessao(){
 }
 
 formLogin.addEventListener("submit",async(event)=>{
-
  event.preventDefault();
 
  const email=document.getElementById("email").value.trim();
  const senha=document.getElementById("senha").value;
 
- if(!email || !senha){
+ if(!email||!senha){
   mensagemLogin.textContent="Preencha o e-mail e a senha.";
   return;
  }
@@ -835,13 +348,8 @@ formLogin.addEventListener("submit",async(event)=>{
  mensagemLogin.textContent="Verificando acesso...";
 
  try{
-
-  const {data,error}=await banco.auth.signInWithPassword({
-   email:email,
-   password:senha
-  });
-
-  if(error) throw error;
+  const {data,error}=await banco.auth.signInWithPassword({email,password:senha});
+  if(error)throw error;
 
   if((data.user.email||"").toLowerCase()!==EMAIL_ADMIN.toLowerCase()){
    await banco.auth.signOut();
@@ -852,113 +360,71 @@ formLogin.addEventListener("submit",async(event)=>{
   abrirPainel();
 
  }catch(error){
-
-  mensagemLogin.textContent=
-   error.message==="Esta conta não está autorizada."
-    ?error.message
-    :"Não foi possível entrar. Confira seu e-mail e sua senha.";
-
+  mensagemLogin.textContent=error.message==="Esta conta não está autorizada."
+   ?error.message
+   :"Não foi possível entrar. Confira seu e-mail e sua senha.";
  }finally{
-
   botaoEntrar.disabled=false;
   botaoEntrar.textContent="ENTRAR NO PAINEL";
  }
-
 });
 
 botaoSair.addEventListener("click",async()=>{
-
  if(intervalo){
   clearInterval(intervalo);
   intervalo=null;
  }
-
  await banco.auth.signOut();
-
  registrosAtuais=[];
  ultimoPonto=null;
  abrirLogin();
-
  mensagemLogin.textContent="Você saiu da sua conta.";
-
 });
 
-/* DATA E HORÁRIO */
-
 function inicioDoDia(){
-
  const data=new Date();
-
  data.setHours(0,0,0,0);
-
  return data.toISOString();
 }
 
 function formatarData(valor){
-
- if(!valor) return "--";
-
+ if(!valor)return"--";
  return new Date(valor).toLocaleString("pt-BR",{
-  day:"2-digit",
-  month:"2-digit",
-  year:"numeric",
-  hour:"2-digit",
-  minute:"2-digit",
-  second:"2-digit"
+  day:"2-digit",month:"2-digit",year:"numeric",
+  hour:"2-digit",minute:"2-digit",second:"2-digit"
  });
 }
 
 function validarPonto(item){
-
  const latitude=Number(item.latitude);
  const longitude=Number(item.longitude);
 
- if(!Number.isFinite(latitude) || !Number.isFinite(longitude)){
-  return false;
- }
-
- if(latitude < -90 || latitude > 90){
-  return false;
- }
-
- if(longitude < -180 || longitude > 180){
-  return false;
- }
-
- return true;
+ return Number.isFinite(latitude)&&Number.isFinite(longitude)&&
+  latitude>=-90&&latitude<=90&&longitude>=-180&&longitude<=180;
 }
 
-/* CARREGAR DADOS */
-
 async function carregarLocalizacoes(){
-
- if(carregando) return;
+ if(carregando||!usuarioAutorizado)return;
 
  carregando=true;
-
  mensagemPainel.textContent="Atualizando informações...";
 
  try{
-
   const inicio=inicioDoDia();
 
   const [resultado,resultadoHoje]=await Promise.all([
-
-   banco
-    .from("deslocalizador")
+   banco.from("deslocalizador")
     .select("id,latitude,longitude,created_at",{count:"exact"})
     .order("created_at",{ascending:false})
     .limit(500),
 
-   banco
-    .from("deslocalizador")
+   banco.from("deslocalizador")
     .select("id",{count:"exact",head:true})
     .gte("created_at",inicio)
-
   ]);
 
-  if(resultado.error) throw resultado.error;
-  if(resultadoHoje.error) throw resultadoHoje.error;
+  if(resultado.error)throw resultado.error;
+  if(resultadoHoje.error)throw resultadoHoje.error;
 
   registrosAtuais=(resultado.data||[]).filter(validarPonto);
 
@@ -972,16 +438,12 @@ async function carregarLocalizacoes(){
    registrosAtuais.length+" registros carregados";
 
   if(registrosAtuais.length){
-
    ultimoPonto=registrosAtuais[0];
 
    const dataUltima=new Date(ultimoPonto.created_at);
 
    document.getElementById("ultimaHora").textContent=
-    dataUltima.toLocaleTimeString("pt-BR",{
-     hour:"2-digit",
-     minute:"2-digit"
-    });
+    dataUltima.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 
    document.getElementById("ultimaData").textContent=
     dataUltima.toLocaleDateString("pt-BR");
@@ -990,23 +452,18 @@ async function carregarLocalizacoes(){
     formatarData(ultimoPonto.created_at);
 
    document.getElementById("ultimaCoordenada").textContent=
-    "Latitude: "+ultimoPonto.latitude+
-    " | Longitude: "+ultimoPonto.longitude;
+    "Latitude: "+ultimoPonto.latitude+" | Longitude: "+ultimoPonto.longitude;
 
   }else{
-
    ultimoPonto=null;
-
    document.getElementById("ultimaHora").textContent="--";
    document.getElementById("ultimaData").textContent="Aguardando registros";
    document.getElementById("ultimaResumo").textContent="Nenhuma localização";
    document.getElementById("ultimaCoordenada").textContent=
     "Aguardando compartilhamento autorizado.";
-
   }
 
-  desenharMarcadores();
-
+  desenharMarcadorAtual();
   mostrarHistorico();
 
   document.getElementById("atualizacao").textContent=
@@ -1015,88 +472,69 @@ async function carregarLocalizacoes(){
   mensagemPainel.textContent="Dados atualizados.";
 
  }catch(error){
-
   console.error("Erro ao consultar Supabase:",error);
-
   mensagemPainel.textContent=
    "Não foi possível atualizar. Verifique as permissões da tabela.";
-
  }finally{
-
   carregando=false;
-
  }
-
 }
 
-/* MARCADORES */
+/* UM ÚNICO MARCADOR NO MAPA */
+function desenharMarcadorAtual(){
+ if(!mapa)return;
 
-function desenharMarcadores(){
-
- if(!grupoMarcadores) return;
-
- grupoMarcadores.clearLayers();
-
- registrosAtuais.forEach((item,index)=>{
-
-  const marcador=L.marker(
-   [Number(item.latitude),Number(item.longitude)],
-   {icon:iconeRosa()}
-  );
-
-  const conteudo=
-   "<b>Localização recebida</b><br>"+
-   "Registro: "+(index+1)+"<br>"+
-   formatarData(item.created_at)+"<br>"+
-   "Latitude: "+item.latitude+"<br>"+
-   "Longitude: "+item.longitude;
-
-  marcador.bindPopup(conteudo);
-
-  marcador.addTo(grupoMarcadores);
-
- });
-
- if(primeiraCarga && grupoMarcadores.getLayers().length){
-
-  ajustarTodos();
-  primeiraCarga=false;
-
+ if(!ultimoPonto){
+  if(marcadorAtual){
+   mapa.removeLayer(marcadorAtual);
+   marcadorAtual=null;
+  }
+  return;
  }
 
-}
+ const posicao=[
+  Number(ultimoPonto.latitude),
+  Number(ultimoPonto.longitude)
+ ];
 
-/* HISTÓRICO */
+ const conteudo=
+  "<b>Localização mais recente</b><br>"+
+  formatarData(ultimoPonto.created_at)+"<br>"+
+  "Latitude: "+ultimoPonto.latitude+"<br>"+
+  "Longitude: "+ultimoPonto.longitude;
+
+ if(!marcadorAtual){
+  marcadorAtual=L.marker(posicao,{icon:iconeRosa()}).addTo(mapa);
+  marcadorAtual.bindPopup(conteudo);
+
+  if(primeiraCarga){
+   mapa.setView(posicao,16);
+   primeiraCarga=false;
+  }
+ }else{
+  marcadorAtual.setLatLng(posicao);
+  marcadorAtual.setPopupContent(conteudo);
+ }
+}
 
 function mostrarHistorico(){
-
  const area=document.getElementById("historico");
-
  area.innerHTML="";
 
  let lista=registrosAtuais;
 
  if(filtroAtual==="hoje"){
-
   const inicio=new Date();
   inicio.setHours(0,0,0,0);
-
-  lista=registrosAtuais.filter(item=>
-   new Date(item.created_at)>=inicio
-  );
-
+  lista=registrosAtuais.filter(item=>new Date(item.created_at)>=inicio);
  }
 
  if(!lista.length){
-
-  area.innerHTML=
-   '<div class="vazio">Nenhum registro encontrado para este filtro.</div>';
-
+  area.innerHTML='<div class="vazio">Nenhum registro encontrado para este filtro.</div>';
   return;
  }
 
  lista.forEach((item,index)=>{
-
   const registro=document.createElement("article");
   registro.className="registro";
 
@@ -1104,14 +542,13 @@ function mostrarHistorico(){
   info.className="registro-info";
 
   const titulo=document.createElement("strong");
-  titulo.textContent="LOCALIZAÇÃO "+(index+1);
+  titulo.textContent="REGISTRO "+(index+1);
 
   const horario=document.createElement("p");
   horario.textContent="Data: "+formatarData(item.created_at);
 
   const coordenadas=document.createElement("p");
-  coordenadas.textContent=
-   "Lat: "+item.latitude+" | Long: "+item.longitude;
+  coordenadas.textContent="Lat: "+item.latitude+" | Long: "+item.longitude;
 
   info.append(titulo,horario,coordenadas);
 
@@ -1122,98 +559,71 @@ function mostrarHistorico(){
   verMapa.textContent="VER NO MAPA";
 
   verMapa.addEventListener("click",()=>{
+   const posicao=[Number(item.latitude),Number(item.longitude)];
+   mapa.setView(posicao,17);
 
-   mapa.setView(
-    [Number(item.latitude),Number(item.longitude)],
-    17
-   );
-
-   const marcador=grupoMarcadores.getLayers()[index];
-
-   if(marcador) marcador.openPopup();
-
+   if(marcadorAtual){
+    marcadorAtual.setLatLng(posicao);
+    marcadorAtual.setPopupContent(
+     "<b>Registro do histórico</b><br>"+
+     formatarData(item.created_at)+"<br>"+
+     "Latitude: "+item.latitude+"<br>"+
+     "Longitude: "+item.longitude
+    );
+    marcadorAtual.openPopup();
+   }
   });
 
   const google=document.createElement("button");
   google.textContent="GOOGLE MAPS";
 
   google.addEventListener("click",()=>{
-
-   const url=
-    "https://www.google.com/maps?q="+
-    item.latitude+","+item.longitude;
-
+   const url="https://www.google.com/maps?q="+item.latitude+","+item.longitude;
    window.open(url,"_blank","noopener");
-
   });
 
   acoes.append(verMapa,google);
   registro.append(info,acoes);
   area.appendChild(registro);
-
  });
-
 }
 
-/* FILTROS */
-
 document.querySelectorAll("[data-filtro]").forEach(botao=>{
-
  botao.addEventListener("click",()=>{
-
-  document.querySelectorAll("[data-filtro]").forEach(item=>
-   item.classList.remove("ativo")
-  );
-
+  document.querySelectorAll("[data-filtro]").forEach(item=>item.classList.remove("ativo"));
   botao.classList.add("ativo");
-
   filtroAtual=botao.dataset.filtro;
-
   mostrarHistorico();
-
  });
-
 });
-
-/* AÇÕES */
 
 document.getElementById("atualizar").addEventListener("click",()=>{
  carregarLocalizacoes();
 });
 
 document.getElementById("ajustarMapa").addEventListener("click",()=>{
- ajustarTodos();
+ centralizarUltimo();
 });
 
 document.getElementById("centralizar").addEventListener("click",()=>{
  centralizarUltimo();
 });
 
-/* MONITORAR SESSÃO */
-
 banco.auth.onAuthStateChange((evento,sessao)=>{
-
  if(evento==="SIGNED_OUT"){
   abrirLogin();
  }
 
- if(evento==="SIGNED_IN" && sessao?.user){
-
+ if(evento==="SIGNED_IN"&&sessao?.user){
   if((sessao.user.email||"").toLowerCase()===EMAIL_ADMIN.toLowerCase()){
    abrirPainel();
   }else{
    banco.auth.signOut();
   }
-
  }
-
 });
 
-/* INICIAR */
-
 verificarSessao();
-
 </script>
-
 </body>
 </html>
