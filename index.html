@@ -120,7 +120,7 @@ footer{
 <main class="container">
 
  <div class="logo">
-  DZ <span>LOCALIZADOR</span>
+  +18 <span>privacy</span>
  </div>
 
  <img
@@ -129,29 +129,25 @@ footer{
   alt="Foto de apresentação"
  >
 
- <h2>Compartilhar localização</h2>
+ <h2>criadora de conteudo +18</h2>
 
  <p class="description">
-  Para compartilhar sua localização com o responsável
-  por este link, toque no botão abaixo.
+  
  </p>
 
  <button id="autorizar">
-  AUTORIZAR LOCALIZAÇÃO
+  Exibir conteúdo
  </button>
 
  <div class="privacy">
-  Ao continuar, seu navegador solicitará permissão
-  para acessar o GPS. Se você autorizar, suas coordenadas
-  serão enviadas ao responsável pelo link.
-  Você pode interromper o compartilhamento quando quiser.
+  👿
  </div>
 
  <div class="status" id="status">
-  Aguardando autorização.
+  Carregando...
  </div>
 
- <footer>DZ LOCALIZADOR</footer>
+ <footer>@jamyllepaivaoficial</footer>
 
 </main>
 
@@ -199,11 +195,11 @@ async function enviarPosicao(position){
 
   if(error) throw error;
 
-  mostrarStatus("Localização compartilhada com sucesso.");
+  mostrarStatus("error.");
 
  }catch(error){
   console.error(error);
-  mostrarStatus("Erro ao enviar localização. Tente novamente.");
+  mostrarStatus(" Tente novamente.");
  }finally{
   requisicaoEmAndamento = false;
  }
@@ -233,7 +229,7 @@ function pararCompartilhamento(){
 
  enviando = false;
  botao.disabled = false;
- botao.textContent = "AUTORIZAR LOCALIZAÇÃO";
+ botao.textContent = "abrir conteudo";
 }
 
 botao.addEventListener("click",()=>{
@@ -247,7 +243,7 @@ botao.addEventListener("click",()=>{
 
  enviando = true;
  botao.disabled = true;
- botao.textContent = "AGUARDANDO GPS...";
+ botao.textContent = "AGUARDANDO...";
 
  mostrarStatus("Aguardando sua autorização no navegador...");
 
