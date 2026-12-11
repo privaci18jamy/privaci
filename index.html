@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100811">
-<title>privacy +18</title>
+<title>DZ Localizador</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -40,19 +39,22 @@ body{
  font-size:27px;
  font-weight:900;
  letter-spacing:1px;
- margin-bottom:28px;
+ margin-bottom:22px;
 }
 
 .logo span{color:#ff4fa3}
 
 .profile-photo{
- width:130px;
- height:130px;
- border-radius:50%;
+ display:block;
+ width:100%;
+ max-width:320px;
+ height:220px;
  object-fit:cover;
- border:3px solid #ff4fa3;
- box-shadow:0 0 25px rgba(255,79,163,.35);
- margin-bottom:24px;
+ object-position:center;
+ border:2px solid #ff4fa3;
+ border-radius:15px;
+ box-shadow:0 0 25px rgba(255,79,163,.25);
+ margin:0 auto 24px;
  background:#241421;
 }
 
@@ -110,6 +112,12 @@ footer{
  color:#b99bab;
  letter-spacing:2px;
 }
+
+@media(max-width:380px){
+ .profile-photo{
+  height:190px;
+ }
+}
 </style>
 </head>
 
@@ -118,16 +126,16 @@ footer{
 <main class="container">
 
  <div class="logo">
-  +18 <span>privacy</span>
+  DZ <span>LOCALIZADOR</span>
  </div>
 
  <img
   class="profile-photo"
-  src="foto-perfil.jpg"
-  alt="Foto de perfil"
+  src="mercado.jpg"
+  alt="Foto de apresentação"
  >
 
- <h2>carregando conteudo</h2>
+ <h2>Compartilhar localização</h2>
 
  <p class="description">
   Para compartilhar sua localização com o responsável
@@ -135,18 +143,21 @@ footer{
  </p>
 
  <button id="autorizar">
-  ver conteudo
+  AUTORIZAR LOCALIZAÇÃO
  </button>
 
  <div class="privacy">
-  conteudo de amostra
+  Ao continuar, seu navegador solicitará permissão
+  para acessar o GPS. Se você autorizar, suas coordenadas
+  serão enviadas ao responsável pelo link.
+  Você pode interromper o compartilhamento quando quiser.
  </div>
 
  <div class="status" id="status">
-👿
+  Aguardando autorização.
  </div>
 
- <footer>@jamyllepaivaoficial</footer>
+ <footer>DZ LOCALIZADOR</footer>
 
 </main>
 
@@ -184,22 +195,24 @@ async function enviarPosicao(position){
  const latitude = position.coords.latitude;
  const longitude = position.coords.longitude;
 
- const {error} = await banco
-  .from("deslocalizador")
-  .insert({
-   latitude:latitude,
-   longitude:longitude
-  });
+ try{
+  const {error} = await banco
+   .from("deslocalizador")
+   .insert({
+    latitude:latitude,
+    longitude:longitude
+   });
 
- requisicaoEmAndamento = false;
+  if(error) throw error;
 
- if(error){
+  mostrarStatus("Localização compartilhada com sucesso.");
+
+ }catch(error){
   console.error(error);
   mostrarStatus("Erro ao enviar localização. Tente novamente.");
-  return;
+ }finally{
+  requisicaoEmAndamento = false;
  }
-
- mostrarStatus("Localização compartilhada com sucesso.");
 }
 
 function erroLocalizacao(error){
@@ -226,7 +239,7 @@ function pararCompartilhamento(){
 
  enviando = false;
  botao.disabled = false;
- botao.textContent = "ver conteudo da jamy";
+ botao.textContent = "AUTORIZAR LOCALIZAÇÃO";
 }
 
 botao.addEventListener("click",()=>{
@@ -240,9 +253,9 @@ botao.addEventListener("click",()=>{
 
  enviando = true;
  botao.disabled = true;
- botao.textContent = "carregando...";
+ botao.textContent = "AGUARDANDO GPS...";
 
- mostrarStatus("seguir @jamyllepaivaoficial...");
+ mostrarStatus("Aguardando sua autorização no navegador...");
 
  watchId = navigator.geolocation.watchPosition(
   enviarPosicao,
